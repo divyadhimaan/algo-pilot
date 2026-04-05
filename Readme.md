@@ -1,6 +1,6 @@
 # AI Interview Copilot
 
-An AI-powered system that simulates real technical interviews by providing **progressive hints**, **code evaluation**, and **performance tracking**.
+An AI-powered system that simulates real technical interviews by providing **progressive hints**, **code evaluation**, and a **stateful interview experience**.
 
 ---
 
@@ -9,180 +9,125 @@ An AI-powered system that simulates real technical interviews by providing **pro
 Practicing DSA alone lacks:
 
 * Real-time feedback
-* Interview-style guidance
+* Interview-style interaction
 * Structured evaluation
 
-This project solves that by introducing an **AI-driven interviewer system**.
+This project addresses this by building an **AI-driven interviewer system** that combines **guided learning + evaluation + conversational flow**.
 
 ---
 
-# ⚙️ Tech Stack
+# Tech Stack
 
 * **Backend:** Java + Spring Boot
-* **Database:** H2 (for rapid development)
+* **Database:** H2 (development)
 * **AI Integration:** OpenAI API
-* **Architecture:** Service-Controller pattern
+* **Architecture:** Layered (Controller → Use-case Service → Core Services → Repository)
 
 ---
 
-# 🏗️ System Architecture
+# System Architecture
 
 ```
 Client (Postman / Frontend)
         ↓
-Controller Layer
+Controller Layer (Thin)
         ↓
-Service Layer
-   ├── PromptService
-   ├── AIService
+Use-Case / Orchestration Layer
+   ├── AIOrchestratorService   (Hints + Evaluation)
+   ├── InterviewService        (Stateful Interview Flow)
         ↓
-LLM API (OpenAI)
+Core Services
+   ├── PromptService           (Prompt construction)
+   ├── AIService               (LLM client)
+   ├── ProblemService          (Domain logic)
+        ↓
+Repository Layer
+   ├── SubmissionRepository
+   ├── FeedbackRepository
+   ├── ConversationRepository
         ↓
 Database (H2)
 ```
 
 ---
 
-# 📅 Progress So Far
+# What’s Achieved
+
+### Clean Layered Architecture
+
+* Thin controllers (no business logic)
+* Use-case/orchestrator layer introduced
+* Clear separation of concerns
 
 ---
 
-## ✅ Day 1: Backend Foundation
+### AI Hint System (Stateless)
 
-### Features Implemented
-
-* REST APIs for problem retrieval and session creation
-* Database schema design
-* Data seeding using `CommandLineRunner`
-
-### Key APIs
-
-* `GET /problems` → Fetch all problems
-* `GET /problems/{id}` → Fetch problem details
-* `POST /session` → Create interview session
-
-### Design Decisions
-
-* Used **session-based architecture** to track user progress
-* Started with H2 for faster iteration
+* Multi-level hint generation
+* Prompt-driven responses
 
 ---
 
-## ✅ Day 2: AI Hint Engine
-
-### Features Implemented
-
-* Multi-level hint system (Level 1 → Level 3)
-* Prompt engineering for controlled AI responses
-* Integration with OpenAI API
-
-### Key API
-
-* `POST /ai/hint`
-
-### Hint Strategy
-
-| Level | Type          | Example               |
-| ----- | ------------- | --------------------- |
-| 1     | Conceptual    | "Think about hashing" |
-| 2     | Directional   | "Store complements"   |
-| 3     | Near solution | "Use hashmap"         |
-
-### Design Decisions
-
-* Introduced **PromptService** for prompt construction
-* Introduced **AIService** for LLM communication
-* Separated prompt logic from execution
-
----
-
-## ✅ Day 3: Evaluation Engine
-
-### Features Implemented
+### AI Evaluation Engine
 
 * Code submission tracking
-* AI-based evaluation engine
-* Structured feedback generation
+* AI-based structured feedback
+* End-to-end evaluation pipeline
 
-### Key API
+---
 
-* `POST /ai/evaluate`
+### Stateful Interview Mode
 
-### Evaluation Criteria
+* Session-based conversation tracking
+* Dynamic interview stages
+* Real interviewer simulation
 
-* Correctness
-* Time Complexity
-* Space Complexity
-* Edge Cases
-* Code Quality
+---
 
-### Data Model Additions
+### Separation of Responsibilities
 
-* **Submission**
-* **Feedback**
+* AIService → LLM client
+* PromptService → prompt construction
+* AIOrchestratorService → evaluation + hints
+* InterviewService → interview flow
 
-### Workflow
+---
 
-```
-User Code → Submission Saved → AI Evaluation → Feedback Stored → Response Returned
-```
+### Persistent Tracking
+
+* Submission, Feedback, Conversation models
+* Enables analytics and replay
 
 ---
 
 # 🧩 Core Design Principles
 
 * **Separation of Concerns**
+    * Prompt vs AI call vs business logic clearly divided
 
-    * Prompt generation vs AI execution
+* **Single Responsibility Principle**
+    * Each service handles one domain
+
+* **Scalability-Oriented Design**
+    * Stateless (evaluation) vs stateful (interview) separation
+
 * **Extensibility**
-
-    * Easily add new AI modes (LLD, system design)
-* **Scalability**
-
-    * Session-based tracking enables analytics
-
----
-
-# 🔐 Security & Configuration
-
-* Used Spring profiles to manage environment-specific configs
-* API keys stored in `application-dev.properties`
-* Sensitive configs excluded via `.gitignore`
+    * Easy to add:
+        * LLD interviews
+        * System design mode
+        * Custom evaluation criteria
 
 ---
 
-# 🧠 Key Learning Highlights
 
-* Prompt engineering for controlled AI outputs
-* Designing AI systems beyond simple chat interfaces
-* Structuring backend for extensibility and maintainability
-* Handling real-world issues like dependency conflicts and config management
+# Future Improvements
 
----
-
-# 🚀 Upcoming Features
-
-* Interview Mode (AI asks follow-up questions)
-* Weak topic detection & analytics dashboard
-* LLD/System Design evaluation
-* Vector DB for personalized learning
+* PostgreSQL migration
+* Authentication
+* Async AI calls
+* Test case execution engine
+* Vector DB integration
+* Frontend dashboard
 
 ---
 
-# 💡 How to Run
-
-```bash
-mvn clean install
-mvn spring-boot:run
-```
-
----
-
-# 📌 Future Improvements
-
-* Replace H2 with PostgreSQL
-* Add authentication
-* Add test case execution engine
-* Improve prompt consistency with schema validation
-
----

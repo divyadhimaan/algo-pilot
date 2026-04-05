@@ -1,6 +1,9 @@
 package com.algopilot.service;
 
+import com.algopilot.model.Conversation;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class PromptService {
@@ -52,5 +55,59 @@ public class PromptService {
       "codeQuality": "..."
     }
     """.formatted(problem, code);
+    }
+
+    public String buildInterviewPrompt(String problem, String history, String userAnswer, String stage) {
+
+        return """
+    You are a strict FAANG interviewer.
+    
+    Current Stage: %s
+
+    Problem:
+    %s
+
+    Conversation so far:
+    %s
+
+    Candidate just said:
+    %s
+
+    Your task:
+    - Briefly acknowledge if the candidate is on the right track (if applicable)
+    - Ask the next interview question
+    - Challenge assumptions
+    - Ask about edge cases, complexity, or improvements
+    - Do NOT give answers
+    - Keep it short and sharp
+    - Be concise. Ask only ONE question at a time.
+    - Maintain a professional, slightly encouraging tone
+    
+    Example tone:
+    - "That's a good start. Can you optimize this?"
+    - "You're on the right track. What would be the time complexity?"
+    - "Makes sense. How would you handle edge cases?"
+    
+    Stage Rules:
+    - START → Ask approach
+    - APPROACH → Validate logic
+    - OPTIMIZATION → Ask for better solution
+    - EDGE_CASES → Ask edge cases
+    - COMPLETED → End interview with feedback
+
+    If candidate has demonstrated sufficient understanding, conclude the interview.
+
+    """.formatted(stage, problem, history, userAnswer);
+    }
+
+    public String buildHistory(List<Conversation> conversations) {
+        StringBuilder sb = new StringBuilder();
+
+        for (Conversation c : conversations) {
+            sb.append("Candidate: ").append(c.getUserMessage()).append("\n");
+            sb.append("Interviewer: ").append(c.getAiMessage()).append("\n");
+        }
+
+        return sb.toString();
     }
 }

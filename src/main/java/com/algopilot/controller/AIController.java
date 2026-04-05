@@ -2,9 +2,11 @@ package com.algopilot.controller;
 
 import com.algopilot.model.Feedback;
 import com.algopilot.model.Submission;
+import com.algopilot.repository.ConversationRepository;
 import com.algopilot.repository.FeedbackRepository;
 import com.algopilot.repository.SubmissionRepository;
 import com.algopilot.service.AIService;
+import com.algopilot.service.InterviewService;
 import com.algopilot.service.ProblemService;
 import com.algopilot.service.PromptService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,10 +32,16 @@ public class AIController {
     private ProblemService problemService;
 
     @Autowired
+    private InterviewService interviewService;
+
+    @Autowired
     private SubmissionRepository submissionRepository;
 
     @Autowired
     private FeedbackRepository feedbackRepository;
+
+    @Autowired
+    private ConversationRepository conversationRepository;
 
     @PostMapping("/hint")
     public Map<String, String> getHint(@RequestBody Map<String, Object> request) {
@@ -91,6 +99,16 @@ public class AIController {
         return Map.of(
                 "submissionId", submission.getId(),
                 "feedback", response
+        );
+    }
+
+    @PostMapping("/interview")
+    public Map<String, String> interview(@RequestBody Map<String, String> request) {
+
+        return interviewService.handleInterview(
+                request.get("sessionId"),
+                request.get("problemId"),
+                request.get("answer")
         );
     }
 }

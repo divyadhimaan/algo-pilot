@@ -22,4 +22,6 @@ public class Session {
     private String mode; // DSA, LLD
 
     private LocalDateTime startTime;
+
+    private String interviewStage; // START, PROBLEM_UNDERSTANDING, APPROACH, OPTIMIZATION, EDGE_CASES, COMPLETED
 }
