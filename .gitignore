@@ -3,3 +3,5 @@
 *.jar
 *.jar.original
 /target
+# ignore dev config
+application-dev.properties
